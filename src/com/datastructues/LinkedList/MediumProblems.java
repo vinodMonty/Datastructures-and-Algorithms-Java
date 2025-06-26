@@ -1,0 +1,438 @@
+package com.datastructues.LinkedList;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Stack;
+
+public class MediumProblems {
+
+    public Node deleteMiddle(Node head){
+        /*
+            BRUTE FORCE METHOD:
+        */
+    }
+
+
+    public Node removeNthFromEnd(Node head, int n){
+        /*
+            BRUTE FORCE SOLUTION:
+                - Find the length of the list.
+                - Find the node which is to be removed.
+                - Use two pointers to track prev and curr node.
+                - map prev.next to curr.next;
+                - Time Complexity: O(N)
+                - Space Complexity: O(1)
+            OPTIMAL SOLUTION:
+                - We are traversing the linked list twice, once for finding length, second for finding the node to remove
+                - We can use two pointers in this case and proceed.
+                - We will move slow pointer only when the fast pointer moves n nodes.
+                - When the fast pointer enters the last node, the slow will be at the previous node of the node to be removed.
+         */
+
+        //************************* OPTIMAL SOLUTION ***********************************
+
+        if(head == null)
+            return head;
+
+        Node fast = head;
+        Node slow = head;
+
+        for(int i = 0; i < n; i++){
+            fast = fast.next;
+        }
+
+        if(fast == null){
+            return head.next;
+        }
+
+        while(fast.next != null){
+            fast = fast.next;
+            slow = slow.next;
+        }
+
+        slow.next = slow.next.next;
+
+        return head;
+
+        //************************* BRUTE FORCE SOLUTION *******************************
+
+//        if(head == null){
+//            return head;
+//        }
+//
+//        Node curr = head;
+//        Node prev = null;
+//        int length = 0;
+//
+//        while(curr != null){
+//            length++;
+//            curr = curr.next;
+//        }
+//
+//        if(n == length){
+//            return head.next;
+//        }
+//
+//        int nodeIndex = length - n;
+//        int i = 1;
+//        curr = head;
+//        while(i <= nodeIndex){
+//            prev = curr;
+//            curr = curr.next;
+//            i++;
+//        }
+//        prev.next = curr.next;
+//
+//        return head;
+    }
+
+
+    public Node oddEvenList(Node head){
+        /*
+            BRUTE FORCE:
+                - We can create an arrayList of odd and even integers
+                - Post that we can add the value of nodes based on indexes.
+                - Then we can update the same linked list with updated nodes values.
+                - Time Complexity: O(N)
+                - Space Complexity: O(N)
+
+            OPTIMAL SOLUTION:
+                - Instead of using extra space, we can use inplace shift of nodes
+                - Point odd pointer to head and even pointer to head.next
+                - Move the pointer twice.
+                - Point the tail odd with head of even
+                - Return the odd head
+                - Time Complexity: O(N)
+                - Space Complexity: O(1)
+        */
+        //************************* OPTIMAL SOLUTION ***********************************
+
+        Node oddHead = head;
+        Node evenHead = head.next;
+        Node oddTail = head;
+        Node evenTail = head.next;
+
+        while(oddTail.next != null && evenTail.next != null){
+            oddTail.next = oddTail.next.next;
+            evenTail.next = evenTail.next.next;
+            oddTail = oddTail.next;
+            evenTail = evenTail.next;
+        }
+
+        oddTail.next = evenHead;
+
+        return oddHead;
+
+        //************************* BRUTE FORCE SOLUTION *******************************
+
+//        ArrayList<Integer> oddIndicesElements = new ArrayList<>();
+//        ArrayList<Integer> evenIndicesElements = new ArrayList<>();
+//
+//        Node temp = head;
+//        int flag = 1;
+//        while(temp != null){
+//            if(flag == 1){
+//                oddIndicesElements.add(temp.data);
+//                flag = 0;
+//            } else {
+//                evenIndicesElements.add(temp.data);
+//                flag = 1;
+//            }
+//            temp = temp.next;
+//        }
+//        temp = head;
+//        for(int i = 0; i < oddIndicesElements.size(); i++){
+//            temp.data = oddIndicesElements.get(i);
+//            temp = temp.next;
+//        }
+//        for(int i = 0; i < evenIndicesElements.size(); i++){
+//            temp.data = evenIndicesElements.get(i);
+//            temp = temp.next;
+//        }
+//
+//        return head;
+    }
+
+    public boolean isPalindrome(Node head){
+        /*
+            BRUTE FORCE SOLUTION:
+                - We can use stack to store the nodes.
+                - We can pop it out one by one and check if the value of the nodes are equal
+                - If we reach the end of the list, it means that its palindrome.
+                - Time Complexity: O(N)
+                - Space Complexity: O(N)
+
+            OPTIMAL SOLUTION:
+                - We can find the mid of the linked list
+                - Then we can reverse the second half
+                - Traverse both the new list
+                - If elements are not same, they are not palindrome
+                - Time Complexity: O(N)
+                - Space Complexity: O(1)
+        */
+
+        Node fast = head;
+        Node slow = head;
+
+        while(fast != null && fast.next != null){
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+
+        Node newHead = reverseList(slow);
+
+        Node first = head;
+        Node second = newHead;
+
+        while(second != null){
+            if(first.data != second.data){
+                return false;
+            }
+            first = first.next;
+            second = second.next;
+        }
+
+        return true;
+
+
+
+        //**************************** BRUTE FORCE SOLUTION ************************
+
+//        Stack<Node> bucket = new Stack<>();
+//        Node temp = head;
+//        while(temp != null){
+//            bucket.push(temp);
+//            temp = temp.next;
+//        }
+//        temp = head;
+//        while(temp != null){
+//            if(temp.data != bucket.pop().data){
+//                return false;
+//            }
+//            temp = temp.next;
+//        }
+//        return true;
+    }
+
+    public int lengthOfLoop(Node head){
+        /*
+            BRUTE FORCE SOLUTION:
+                - Add the nodes with length in the hashmap
+                - If encountered, currentLength - prevLength will be the length of the loop
+                - Time Complexity: O(N)
+                - Space Complexity: O(N)
+         */
+
+        HashMap<Node,Integer> mapp = new HashMap<>();
+        Node temp = head;
+        int loopLength = 0;
+
+        while(temp != null){
+            if(mapp.containsKey(temp)){
+                return loopLength - mapp.get(temp);
+            }
+            mapp.put(temp,loopLength++);
+            temp = temp.next;
+        }
+
+        return 0;
+    }
+
+    public Node detectCycle(Node head){
+        /*
+            BRUTE FORCE SOLUTION:
+                - We can add all the visited node in the Hashmap
+                - If we again add them that means that it is the starting point of the loop.
+                - We return that node.
+                - If loop is not there, we return null
+                - Time Complexity: O(N) --> Visiting each node once
+                - Space Complexity: O(N) --> At worst case no loop, we store all the nodes
+            OPTIMAL SOLUTION:
+                - We can reduce the space complexity by using Tortoise and Hare Technique;
+                - We first detect the first loop
+                - Then we reset the slow to head
+                - Move the fast and slow pointer one step.
+                - The next time they meet, it will be at the starting point of the loop.
+                - Time Complexity: O(N)
+                - Space Compleity: O(1)
+        */
+
+        //************************ OPTIMAL SOLUTION *************************************
+
+        Node fast = head;
+        Node slow = head;
+
+        while(fast != null && fast.next != null){
+            fast = fast.next.next;
+            slow = slow.next;
+            if(slow == fast){
+                slow = head;
+                while(slow != fast){
+                    fast = fast.next;
+                    slow = slow.next;
+                }
+                return slow;
+            }
+        }
+
+        return null;
+
+        //************************ BRUTE FORCE SOLUTION *********************************
+//        HashMap<Node,Integer> bucket = new HashMap<>();
+//        Node temp = head;
+//        while(temp != null){
+//            if(bucket.containsKey(temp)){
+//                return temp;
+//            }
+//            bucket.put(temp, 1);
+//            temp = temp.next;
+//        }
+//        return null;
+    }
+
+    public boolean hasCycle(Node head){
+        /*
+            BRUTE FORCE SOLUTION:
+                - We will store all the visited node in the hashmap.
+                - If we encounter them again, it indicates that there is a loop.
+                - Time Complexity: O(N) * O(1) (ContainsKey, Put Operations)--> Traversing the whole list
+                - Space Complexity: O(N) --> Storing the Nodes. (worst case no cycles...stores all the nodes)
+
+            OPTIMAL SOLUTION:
+                - We can optimize the solution using tortoise and hare algorithm
+                - Initialize Fast and Slow pointers
+                - If fast and slow meet, then it indicates that loop is formed.
+                - If fast reaches end of list, then loop is not formed.
+        */
+
+//        ******************* OPTIMIZED SOLUTION *******************************
+
+        Node fast = head;
+        Node slow = head;
+
+        while(fast != null || fast.next != null){
+            fast = fast.next.next;
+            slow = slow.next;
+
+            if(slow == fast){
+                return true;
+            }
+        }
+
+        return false;
+
+//        ******************** BRUTE FORCE SOLUTION ****************************
+
+//        Node temp = head;
+//        HashMap<Node, Integer> mapp = new HashMap<>();
+//
+//        while(temp != null){
+//            if(mapp.containsKey(temp)){
+//                return true;
+//            } else {
+//                mapp.put(temp,1);
+//            }
+//            temp = temp.next;
+//        }
+//
+//        return false;
+    }
+
+    public Node reverseListRecursive(Node head){
+        /*
+            OPTIMAL SOLUTION:
+                - Set the base case
+                - Get the new head from recursion.
+                - Make the new last node point to head.
+                - Return new head.
+                - Time Complexity: O(N) --> Visiting all nodes once
+                - Space Complexity: O(N) --> Since we are using recursive stack space.
+         */
+
+        if(head == null || head.next == null){
+            return head;
+        }
+        Node temp = head;
+        Node newHead = reverseListRecursive(temp.next);
+        head.next.next = head;
+        head.next = null;
+
+        return newHead;
+    }
+
+    public Node reverseList(Node head) {
+        /*
+            BRUTE FORCE SOLUTION:
+                - Using Extra space like stacks
+                - Time Complexity: O(2N)
+                - Space Complexity: O(N)
+
+            OPTIMAL SOLUTION:
+                - We will reverse the nodes as we iterate
+                - We will use 3 ListNodes for tracking the elements
+                - Time Complexity: O(N)
+                - Space Complexity: O(1)
+
+        */
+
+        //************** ITERATIVE OPTIMAL SOLUTION ******************* */
+
+        Node prev = null;
+        Node currentNode = head;
+        Node front = head;
+
+        while(currentNode != null){
+            front = front.next;
+            currentNode.next = prev;
+            prev = currentNode;
+            currentNode = front;
+        }
+
+        head = prev;
+
+        return head;
+
+        //*************** BRUTE FORCE SOLUTION ************** */
+
+        // Stack<Integer> bucket = new Stack<>();
+        // ListNode currentNode = head;
+        // ListNode secondNode = head;
+        // while(currentNode != null){
+        //     bucket.push(currentNode.val);
+        //     currentNode = currentNode.next;
+        // }
+
+        // while(secondNode != null){
+        //     secondNode.val = bucket.pop();
+        //     secondNode = secondNode.next;
+        // }
+
+        // return head;
+    }
+
+
+    public Node middleNode(Node head){
+        /*
+            BRUTE FORCE METHOD:
+                - Traverse and find the length of LinkedList
+                - Then traverse till the mid of the list and return the node.
+                - Time Complexity:
+                    - O(N)
+                - Space Complexity: O(1)
+        */
+
+        int length = 0;
+        Node currentNode = head;
+        while(currentNode != null){
+            length++;
+            currentNode = currentNode.next;
+        }
+        int mid = length / 2;
+        Node tempNode = head;
+        while(mid != 0){
+            mid--;
+            tempNode = tempNode.next;
+        }
+        return tempNode;
+    }
+}

@@ -1,0 +1,62 @@
+What is Linked List?
+    - Linear Data Structure
+    - Visualized as a Chain with different nodes connected.
+    - Elements are not stored in contiguous memory location.
+    - It is a data structure containing two critical pieces of information.
+        - Data
+        - Pointer to next Element
+    - Head is the first Node.
+    - Tail is the last Node.
+
+Creating a Linked List:
+    - We have to create a separate class for linked list as they contain two pieces of information
+
+    class Node{
+        int data; --> value of data
+        Node next;  --> reference to the next variable
+
+        Node(int data1, Node next1){
+            this.data = data1;
+            this.next = next1;
+        }
+
+        Node(int data1){
+            this.data = data1;
+            this.next = null;
+        }
+    }
+
+Types of Linked List:
+
+    --> Singly Linked List:
+        - Each Node points to the next node in a sequence.
+        - Traversal is straight forward.
+        - From Head to Tail
+
+    --> Doubly Linked List:
+        - In this, each node points to the next node and previous node, thus allowing bidirectional traversal.
+
+    -> Circular Linked List:
+        - In a circular linked list, the last node points back to the head node, forming a closed loop
+
+Doubly Linked List:
+    - In the doubly linked list, we have extra information which is back, which stores the previous pointer.
+    - This back variable could be used to navigate in the reverse direction.
+
+    class Node {
+        public int data;
+        public Node next; --> Reference to next node
+        public Node back; --> Reference to previous node
+
+        public Node(int data, Node next, Node back){
+            this.data = data;
+            this.next = next;
+            this.back = back;
+        }
+
+        public Node(int data){
+            this.data = data;
+            this.next = null;
+            this.back = null;
+        }
+    }
