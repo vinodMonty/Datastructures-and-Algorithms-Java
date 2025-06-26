@@ -9,7 +9,62 @@ public class MediumProblems {
     public Node deleteMiddle(Node head){
         /*
             BRUTE FORCE METHOD:
+                - Find the length of the linked list
+                - Find the middle node
+                - remove that middle node
+                - Time Complexity: O(N) + O(N/2) --> O(N)
+                - Space Complexity: O(1)
+
+            OPTIMAL SOLUTION:
+                - We can optimize the brute force solution using fast and slow pointers.
+                - We can keep track of prev node while moving slow pointer
+                - We can then point the prev to slow.next;
+                - Time Complexity: O(N)
+                - Space Complexity: O(1)
         */
+
+        //****************************** OPTIMAL SOLUTION **********************************
+
+        if (head == null || head.next == null) {
+            return null;
+        }
+
+        Node fast = head;
+        Node slow = head;
+        Node prev = null;
+
+        while (fast != null && fast.next != null) {
+            fast = fast.next.next;
+            prev = slow;
+            slow = slow.next;
+        }
+
+        prev.next = slow.next;
+
+        return head;
+
+        //****************************** BRUTE FORCE SOLUTION ******************************
+
+//        if(head == null || head.next == null){
+//            return null;
+//        }
+//
+//        int length = 0;
+//        Node temp = head;
+//
+//        while(temp != null){
+//            temp = temp.next;
+//            length++;
+//        }
+//
+//        temp = head;
+//        for(int i = 0; i < length/2 - 1; i++){
+//            temp = temp.next;
+//        }
+//
+//        temp.next = temp.next.next;
+//
+//        return head;
     }
 
 
