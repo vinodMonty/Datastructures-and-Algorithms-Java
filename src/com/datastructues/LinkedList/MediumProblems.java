@@ -1,10 +1,77 @@
 package com.datastructues.LinkedList;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Stack;
 
 public class MediumProblems {
+
+    public Node sortList(Node head){
+
+        /*
+            BRUTE FORCE SOLUTION:
+                - Store the elements in ArrayList
+                - Sort the ArrayList
+                - Put the elements back in the Linked List
+                - Time Complexity: O(N) + O(N log N) + O(N)
+                - Space Complexity: O(N)
+
+            OPTIMAL SOLUTION:
+                - We can use Merge Sort Algorithm
+                - We can divide the List, then compare and merge the nodes.
+                - Return the new head;
+        */
+
+        //******************** OPTIMAL SOLUTION ************************************
+
+        if (head == null || head.next == null) {
+            return head;
+        }
+
+        Node fast = head;
+        Node slow = head;
+
+        while(fast != null && fast.next != null){
+            fast = fast.next.next;
+            slow = slow.next;
+        }
+
+        Node head1 = sortList(head);
+        Node head2 = sortList(slow.next);
+
+        if(head1.data > head2.data){
+            head2.next = head1;
+            return head2;
+        } else {
+            head1.next = head2;
+            return head1;
+        }
+
+        //******************** BRUTE FORCE SOLUTION ********************************
+
+        if(head == null || head.next == null){
+            return head;
+        }
+
+        ArrayList<Integer> list = new ArrayList<>();
+        Node temp = head;
+        while (temp != null) {
+            list.add(temp.data);
+            temp = temp.next;
+        }
+
+        Collections.sort(list);
+
+        temp = head;
+
+        for(int i = 0; i < list.size(); i++){
+            temp.data = list.get(i);
+            temp = temp.next;
+        }
+
+        return head;
+    }
 
     public Node deleteMiddle(Node head){
         /*
