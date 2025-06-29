@@ -1,11 +1,190 @@
 package com.datastructues.LinkedList;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Stack;
+import java.util.*;
 
 public class MediumProblems {
+
+    public Node addTwoNumbers(Node head1, Node head2){
+        /*
+            BRUTE FORCE SOLUTION:
+                - Traverse both the list
+                - Keep a variable for carry
+                - Add the numbers and move forward.
+        */
+
+        int carry = 0;
+        Node temp1 = head1;
+        Node temp2 = head2;
+        Node finalHead = new Node(-1);
+        Node tempFinal = finalHead;
+
+        while(temp1 != null && temp2 != null){
+            int sum = temp1.data + temp2.data + carry;
+            Node currentNode = new Node(-1);
+            currentNode.data = sum % 10;
+            carry = sum / 10;
+            tempFinal.next = currentNode;
+            tempFinal = tempFinal.next;
+            temp1 = temp1.next;
+            temp2 = temp2.next;
+        }
+
+        while(temp1 != null){
+            int sum = temp1.data + carry;
+            Node currentNode = new Node(-1);
+            currentNode.data = sum % 10;
+            carry = sum / 10;
+            tempFinal.next = currentNode;
+            tempFinal = tempFinal.next;
+            temp1 = temp1.next;
+        }
+
+        while(temp2 != null){
+            int sum = temp2.data + carry;
+            Node currentNode = new Node(-1);
+            currentNode.data = sum % 10;
+            carry = sum / 10;
+            tempFinal.next = currentNode;
+            tempFinal = tempFinal.next;
+            temp2 = temp2.next;
+        }
+
+        if(carry != 0){
+            Node currentNode = new Node(carry);
+            tempFinal.next = currentNode;
+        }
+
+        return finalHead.next;
+
+
+    }
+
+    public Node getIntersectionNode(Node headA, Node headB){
+        /*
+            BRUTE FORCE SOLUTION:
+               - Store one linked list in Array
+               - Use that to compare the other linked list
+               - Return the node that is equal.
+               - Time Complexity: O(N) + O(N * M) --> O(NM)
+               - Space Complexity: O(N)
+            BETTER SOLUTION 1:
+                - We can reduce the space here.
+                - We will not use ArrayList like the previous code
+                - Time Complexity: O(N * M)
+                - Time Complexity: O(1)
+
+            BETTER SOLUTION 2:
+                - We will try to reduce the time complexity here
+                - We can use hashing (it takes O(1))
+                - Time Complexity: O(M + N)
+                - Space Complexity: O(M)
+
+            OPTIMAL SOLUTION:
+                - Traverse both the list using temp pointers
+                - If either reaches end, redirect it to other list
+                - Do this till both temp nodes are not equal
+                - If no intersection, then both temp nodes will be null at one point.
+                - Return one temp pointer.
+                - Time Complexity: O(M + N)
+                - Space Complexity: O(1)
+        */
+
+        //******************** OPTIMAL SOLUTION *******************************
+
+        if (headA == null || headB == null) {
+            return null;
+        }
+
+        Node tempA = headA;
+        Node tempB = headB;
+
+        while(tempA != tempB){
+            tempA = (tempA == null) ? headB : tempA.next;
+            tempB = (tempB == null) ? headA : tempB.next;
+        }
+
+        return tempA;
+
+
+        //******************** BETTER SOLUTION 2 *******************************
+
+//        Node tempA = headA;
+//        HashSet<Node> nodeSet = new HashSet<>();
+//        while(tempA != null){
+//            nodeSet.add(tempA);
+//            tempA = tempA.next;
+//        }
+//
+//        Node tempB = headB;
+//        while (tempB != null) {
+//            if(nodeSet.contains(tempB)){
+//                return tempB;
+//            }
+//            tempB = tempB.next;
+//        }
+//
+//        return null;
+
+        //******************** BETTER SOLUTION 1 *******************************
+
+//        while(headB != null){
+//            Node temp = headA;
+//            while(temp != null){
+//                if(headB == temp){
+//                    return headB;
+//                }
+//                temp = temp.next;
+//            }
+//            headB = headB.next;
+//        }
+//
+//        return null;
+
+        //********************* BRUTE FORCE SOLUTION ***************************
+
+//        ArrayList<Node> nodeList = new ArrayList<>();
+//        Node tempA = headA;
+//        while (tempA != null) {
+//            nodeList.add(tempA);
+//            tempA = tempA.next;
+//        }
+//
+//        for(int i = 0; i < nodeList.size(); i++){
+//            Node tempB = headB;
+//            while(tempB != null){
+//                if(nodeList.get(i) == tempB){
+//                    return nodeList.get(i);
+//                }
+//                tempB = tempB.next;
+//            }
+//        }
+//
+//        return null;
+    }
+
+    public Node mergeLL(Node head1, Node head2){
+        Node dummyNode = new Node(-1);
+        Node temp = dummyNode;
+
+        while(head1 != null && head2 != null){
+            if(head1.data < head2.data){
+                temp.next = head1;
+                temp = temp.next;
+                head1 = head1.next;
+            } else {
+                temp.next = head2;
+                temp = temp.next;
+                head2 = head2.next;
+            }
+        }
+        if(head1 != null){
+            temp.next = head1;
+        } else {
+            temp.next = head2;
+        }
+
+        return dummyNode.next;
+    }
 
     public Node sortList(Node head){
 
@@ -21,6 +200,8 @@ public class MediumProblems {
                 - We can use Merge Sort Algorithm
                 - We can divide the List, then compare and merge the nodes.
                 - Return the new head;
+                - Time Complexity: O(N LogN)
+                - Space Complexity: O(logN)
         */
 
         //******************** OPTIMAL SOLUTION ************************************
@@ -37,16 +218,16 @@ public class MediumProblems {
             slow = slow.next;
         }
 
-        Node head1 = sortList(head);
-        Node head2 = sortList(slow.next);
+        Node firstHead = head;
+        Node secondHead = slow.next;
+        slow.next = null;
 
-        if(head1.data > head2.data){
-            head2.next = head1;
-            return head2;
-        } else {
-            head1.next = head2;
-            return head1;
-        }
+        Node head1 = sortList(firstHead);
+        Node head2 = sortList(secondHead);
+
+        Node finalHead = mergeLL(head1, head2);
+
+        return finalHead;
 
         //******************** BRUTE FORCE SOLUTION ********************************
 
