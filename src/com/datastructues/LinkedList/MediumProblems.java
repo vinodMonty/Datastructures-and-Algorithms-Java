@@ -10,6 +10,8 @@ public class MediumProblems {
                 - Traverse both the list
                 - Keep a variable for carry
                 - Add the numbers and move forward.
+                - Time Complexity: O(max(M,N)) --> We are traversing both list once and remaining list once. So max(M,N)
+                - Space Complexity: O(max(M,N)) --> Since we are creating a new list
         */
 
         int carry = 0;
@@ -55,8 +57,6 @@ public class MediumProblems {
         }
 
         return finalHead.next;
-
-
     }
 
     public Node getIntersectionNode(Node headA, Node headB){
