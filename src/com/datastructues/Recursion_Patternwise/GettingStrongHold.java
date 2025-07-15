@@ -2,6 +2,50 @@ package com.datastructues.Recursion_Patternwise;
 
 public class GettingStrongHold {
 
+    public final long MOD = 1000000007;
+
+    public long countGoodNumbers(long x, long power){
+        if(power == 0){
+            return 1;
+        }
+
+        long ans = countGoodNumbers(x, power / 2);
+
+        ans  *= ans;
+
+        if(power % 2 == 0){
+            return ans % MOD;
+        } else {
+            ans *= x;
+            return ans % MOD;
+        }
+    }
+
+    public int countGoodNumbers(long n) {
+
+
+        /*
+
+            TOPIC USED: BINARY EXPONENTIATION
+
+            BRUTE FORCE SOLUTION:
+                - Even numbers --> 0,2,4,6,8 --> 5
+                - Prime numbers --> 2,3,5,7 --> 4
+                - So there can be 5 different numbers in each even index and 4 different numbers in odd index
+                - Iterate through each index, if even multiply with 5, if odd, multiply with 4
+
+        */
+
+        if(n == 1){
+            return 5;
+        }
+
+        long even = (n + 1)/2;
+        long odd = n/2;
+
+        return (int)((countGoodNumbers(5,even) * countGoodNumbers(4,odd)) % MOD);
+    }
+
     public double power(double x, long nn){
         if(nn == 0){
             return 1.0;
