@@ -6,6 +6,37 @@ import java.util.List;
 
 public class SubsequencePatterns {
 
+    public void subsetWithDup(int[] nums, int index, List<Integer> tempList, List<List<Integer>> ansList){
+
+        ansList.add(new ArrayList<>(tempList));
+
+        for(int i = index; i < nums.length; i++){
+            if(i > index && nums[i] == nums[i - 1]){
+                continue;
+            }
+
+            tempList.add(nums[i]);
+            subsetWithDup(nums, i + 1, tempList, ansList);
+            tempList.remove(tempList.size() - 1);
+        }
+
+        // //Adding the element
+        // tempList.add(nums[index]);
+        // subsetWithDup(nums, index + 1, tempList, ansList);
+        // //Excluding the element
+        // tempList.remove(tempList.size() - 1);
+        // subsetWithDup(nums, index + 1, tempList, ansList);
+    }
+
+    public List<List<Integer>> subsetsWithDup(int[] nums) {
+        List<List<Integer>> ansList = new ArrayList<>();
+        List<Integer> tempList = new ArrayList<>();
+        Arrays.sort(nums);
+        subsetWithDup(nums, 0 ,tempList, ansList);
+
+        return ansList;
+    }
+
     public void combinationSum2Helper(int[] candidates, int index, int target, List<Integer> tempList, List<List<Integer>> ansList){
         if(target == 0){
             ansList.add(new ArrayList<>(tempList));
