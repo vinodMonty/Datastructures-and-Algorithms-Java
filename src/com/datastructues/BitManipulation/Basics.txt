@@ -1,0 +1,15 @@
+----------------   Introduction to Bit Manipulation ---------------------
+
+To Convert from Numbers to Binary Format:
+    - Divide the numbers by 2 and get its remainder.
+    - Write the remainders from bottom to top.
+
+    Eg: (13) ---> (1101)
+
+To Convert from Binary to Decimal format:
+    - (2 ^ index) + bit ---> From right to left
+
+
+
+
+
