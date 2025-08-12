@@ -5,6 +5,55 @@ import java.util.Arrays;
 import java.util.List;
 
 public class AdvancedMaths {
+
+
+    public int xorForRange(int l, int r){
+        /*
+            APPROACH:
+                - Find xor from [1,r] and [1,l]
+
+                - Answer is [1,l] ^ [1,r]
+         */
+
+        return xorForRange(r) ^ xorForRange(l);
+    }
+
+    public int xorForRange(int n){
+        /*
+
+           - BRUTE FORCE:
+
+                - Run a for loop from 1 to n
+                - Do ans ^= xor
+                - Return ans
+
+                - TC: O(N)
+                - SC: O(1)
+
+           ***************** PATTERN ***************
+
+                    N % 4 == 0 ===> N
+                    N % 4 == 1 ===> 1
+                    N % 4 == 2 ===> N + 1
+                    N % 4 == 3 ===> 0
+
+           Time Complexity: O(1)
+           Space Complexity: O(1)
+
+         */
+
+        if(n % 4 == 0){
+            return n;
+        } else if(n % 4 == 1){
+            return 1;
+        } else if(n % 4 == 2){
+            return n + 1;
+        } else {
+            return 0;
+        }
+    }
+
+
     public int countPrimes(int n) {
         /*
             APPROACH (Sieve of Eratosthenes):
