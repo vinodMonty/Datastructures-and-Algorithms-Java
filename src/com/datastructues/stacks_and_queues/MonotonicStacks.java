@@ -6,6 +6,171 @@ import java.util.Stack;
 
 public class MonotonicStacks {
 
+    public long subArrayRanges(int[] nums) {
+        /*
+            BRUTE FORCE METHOD:
+                - Find the max and min for each subarrays
+                - Then subtract it and get the sum of subarray ranges.
+                - Time Complexity: O(N^2)
+                - Space Complexity: O(1)
+
+            OPTIMAL SOLUTION:
+                - Find the sum of max and sum of subarray mins.
+                - The final answer will be sum of max - sum of min.
+                - Time Complexity: O(N)
+                - Space Complexity: O(N)
+        */
+
+//        ********************* OPTIMAL METHOD **************************
+
+        long total = 0;
+        int[] prevMinIndex = new int[nums.length];
+        int[] nextMinIndex = new int[nums.length];
+        int[] prevMaxIndex = new int[nums.length];
+        int[] nextMaxIndex = new int[nums.length];
+        Stack<Integer> stack = new Stack<>();
+
+        for(int i = 0; i < nums.length; i++){
+            while(!stack.isEmpty() && nums[stack.peek()] > nums[i]){
+                stack.pop();
+            }
+            prevMinIndex[i] = stack.isEmpty() ? -1 : stack.peek();
+            stack.push(i);
+        }
+
+        stack.clear();
+
+        for(int i = nums.length - 1; i >= 0; i--){
+            while(!stack.isEmpty() && nums[stack.peek()] >= nums[i]) {
+                stack.pop();
+            }
+            nextMinIndex[i] = stack.isEmpty() ? nums.length : stack.peek();
+            stack.push(i);
+        }
+
+        stack.clear();
+
+        for(int i = 0; i < nums.length; i++){
+            while(!stack.isEmpty() && nums[stack.peek()] <= nums[i]){
+                stack.pop();
+            }
+
+            prevMaxIndex[i] = stack.isEmpty() ? -1 : stack.peek();
+
+            stack.push(i);
+        }
+
+        stack.clear();
+
+        for(int i = nums.length - 1; i >= 0; i--){
+            while(!stack.isEmpty() && nums[stack.peek()] < nums[i]){
+                stack.pop();
+            }
+
+            nextMaxIndex[i] = stack.isEmpty() ? nums.length : stack.peek();
+            stack.push(i);
+        }
+
+        long maximum = 0;
+        long minimum = 0;
+
+        for(int i = 0; i < nums.length; i++){
+            int leftMinRange = i - prevMinIndex[i];
+            int rightMinRange = nextMinIndex[i] - i;
+            int leftMaxRange = i - prevMaxIndex[i];
+            int rightMaxRange = nextMaxIndex[i] - i;
+
+            minimum += (long)nums[i] * leftMinRange * rightMinRange;
+            maximum += (long)nums[i] * leftMaxRange * rightMaxRange;
+        }
+
+        return maximum - minimum;
+
+
+//        ****************** BRUTE FORCE METHOD ***********************
+//        long total = 0;
+//        for(int i= 0; i < nums.length; i++){
+//            int max = nums[i];
+//            int min = nums[i];
+//            for(int j = i; j < nums.length; j++){
+//                max = Math.max(max, nums[j]);
+//                min = Math.min(min, nums[j]);
+//                total += (max - min);
+//            }
+//        }
+//
+//        return total;
+    }
+
+    public int sumSubarrayMins(int[] arr) {
+        /*
+            BRUTE FORCE METHOD:
+                - At every range of subarrays, we find the minimum and add it.
+                - Time Complexity: O(N^2)
+                - Space Complexity: O(1)
+
+            OPTIMAL SOLUTION:
+                - We will find the left min index and right min index separately for each element.
+                - We will keep track of indexes through monotonic stacks.
+        */
+
+        /********************* OPTIMAL SOLUTION ************************************* */
+
+        int[] leftMinIndex = new int[arr.length];
+        int[] rightMinIndex = new int[arr.length];
+        Stack<Integer> stack = new Stack<>();
+
+
+        for(int i = 0; i < arr.length; i++){
+            while(!stack.isEmpty() && arr[stack.peek()] >= arr[i]){
+                stack.pop();
+            }
+
+            leftMinIndex[i] = stack.isEmpty() ? -1 : stack.peek();
+
+            stack.push(i);
+        }
+        stack.clear();
+
+        for(int i = arr.length - 1; i >= 0; i--){
+            while(!stack.isEmpty() && arr[stack.peek()] > arr[i]){
+                stack.pop();
+            }
+
+            rightMinIndex[i] = stack.isEmpty() ? arr.length : stack.peek();
+
+            stack.push(i);
+        }
+
+        long total = 0;
+
+        for (int i = 0; i < arr.length; i++) {
+            long leftLength = i - leftMinIndex[i];
+            long rightLength = rightMinIndex[i] - i;
+            total = (total + (long) arr[i] * leftLength * rightLength) % 1000000007;
+        }
+
+        return (int)total;
+
+
+
+
+
+        /********************* BRUTE FORCE METHOD *********************************** */
+
+        // int total = 0;
+
+        // for(int i = 0; i < arr.length; i++){
+        //     int min = arr[i];
+        //     for(int j = i; j < arr.length; j++){
+        //         min = Math.min(min, arr[j]);
+        //         total = (total + min) % 1000000007 ;
+        //     }
+        // }
+
+        // return total;
+    }
+
     public int maximum(int start, int end, int[] height){
         int max = 0;
         while(start < end){
