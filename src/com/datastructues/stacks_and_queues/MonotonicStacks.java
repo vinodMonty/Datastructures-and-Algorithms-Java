@@ -6,6 +6,96 @@ import java.util.Stack;
 
 public class MonotonicStacks {
 
+    public int largestRectangleArea(int[] heights) {
+
+        /*
+            SOLUTION:
+                - Area = height * width.
+                - We know that the height can be the height of current bar and greater. It cannot be lesser. So the height = currElement.
+                - We have to find the width.
+                    --> We can keep track of leftMinIndex and rightMinIndex of currentElement.
+                    --> Then the width = rightMinIndex - leftMinIndex - 1;
+                - Time Complexity: O(N)
+                - Space Complexity: O(N)
+        */
+
+        int largestArea = 0;
+        int[] leftMinIndex = new int[heights.length];
+        int[] rightMinIndex = new int[heights.length];
+        Stack<Integer> stack = new Stack<>();
+
+        for(int i = heights.length - 1; i >= 0; i--){
+            while(!stack.isEmpty() && heights[stack.peek()] >= heights[i])
+                stack.pop();
+
+            rightMinIndex[i] = stack.isEmpty() ? heights.length : stack.peek();
+
+            stack.push(i);
+        }
+
+        stack.clear();
+
+        for(int i = 0; i < heights.length; i++){
+            while(!stack.isEmpty() && heights[stack.peek()] > heights[i])
+                stack.pop();
+
+            leftMinIndex[i] = stack.isEmpty() ? -1 : stack.peek();
+            stack.push(i);
+        }
+
+        for(int i = 0; i < heights.length; i++){
+            int currArea = heights[i] * (rightMinIndex[i] - leftMinIndex[i] - 1);
+            largestArea = Math.max(largestArea, currArea);
+        }
+
+        return largestArea;
+    }
+
+    public String removeKdigits(String num, int k) {
+        /*
+            SOLUTION:
+                - We will use stacks and store the least numbers. This will help in forming the least number
+                - We have to take care of the edge cases:
+                    - If k elements are not removed (stack is monotonically increasing, then elements wont be popped).
+                        --> In that case remove the last k elements.
+                    - If k == num.length
+                        --> return "0" since all elements will be removed.
+                    - Remove 0 from the front of the formed string.
+        */
+
+        Stack<Character> stack = new Stack<>();
+
+        for(int i = 0; i < num.length(); i++){
+            while(!stack.isEmpty() && k > 0 && stack.peek() - '0' > num.charAt(i) - '0'){
+                stack.pop();
+                k--;
+            }
+            stack.push(num.charAt(i));
+        }
+
+        while(k > 0){
+            stack.pop();
+            k--;
+        }
+
+        if(stack.isEmpty()){
+            return "0";
+        }
+
+        StringBuilder str = new StringBuilder();
+
+        while(!stack.isEmpty()){
+            str.append(stack.peek());
+            stack.pop();
+        }
+
+        while(str.length() > 1 && str.charAt(str.length() - 1) == '0'){
+            str.deleteCharAt(str.length() - 1);
+        }
+
+        return str.reverse().toString();
+    }
+
     public long subArrayRanges(int[] nums) {
         /*
             BRUTE FORCE METHOD:
