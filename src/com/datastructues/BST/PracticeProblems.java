@@ -7,6 +7,132 @@ import java.util.Set;
 
 public class PracticeProblems {
 
+    int arrayListIndex = 0;
+
+    TreeNode first = null;
+    TreeNode second = null;
+    TreeNode prev = null;
+
+    private void inorderTraversal(TreeNode root, List<Integer> arrayList){
+        if(root == null){
+            return;
+        }
+        inorderTraversal(root.left, arrayList);
+        arrayList.add(root.val);
+        inorderTraversal(root.right, arrayList);
+    }
+
+    private void inorderTraversalChangeValues(TreeNode root, List<Integer> arrayList){
+        if(root == null){
+            return;
+        }
+        inorderTraversalChangeValues(root.left, arrayList);
+        root.val = arrayList.get(arrayListIndex++);
+        inorderTraversalChangeValues(root.right, arrayList);
+    }
+
+    private void inorderTraversalOptimalAppraoch(TreeNode root){
+        if(root == null){
+            return;
+        }
+
+        inorderTraversalOptimalAppraoch(root.left);
+        if(prev != null && root.val < prev.val){
+            if(first == null){
+                first = prev;
+            }
+            second = root;
+        }
+        prev = root;
+        inorderTraversalOptimalAppraoch(root.right);
+    }
+
+//    private TreeNode getInorderPredecessor(TreeNode root, TreeNode currNode){
+//        while(root.right != null && root.right != currNode){
+//            root = root.right;
+//        }
+//        return root;
+//    }
+
+    public void recoverTree(TreeNode root) {
+        /*
+            BRUTE FORCE:
+                - Use inorder traversal and store the ans in an arrayList
+                - Then sort the arrayList.
+                - Then again change the values in the tree.
+
+                - Time Complexity: O(N) + O(NlogN) + O(N) --> O(NlogN)
+                - Space Complexity: O(N) --> ArrayList storing values
+
+            OPTIMAL APPROACH:
+                - We will use two nodes for tracking the anomaly node and one node to track previous.
+                - We will do inorder traversal.
+                    -> Get the first, second anomaly node.
+                    -> Then we swap the values for those nodes.
+
+                - TC --> O(N) --> Traversing all the nodes and processing them
+                - SC --> O(height of the tree) --> Recursion stack. Worst case O(N) in case of skewed trees.
+
+            SPACE OPTIMIZATION APPROACH USING MORRIS TRAVERSAL:
+                - We can avoid the Recursion stack using morris inorder traversal.
+                - SC --> O(1)
+                - TC --> O(N)
+
+        */
+
+        /************************* MORRIS TRAVERSAL ************************ */
+
+        TreeNode currNode = root;
+
+        while(currNode != null){
+            if(currNode.left == null){
+                if(prev != null && prev.val > currNode.val){
+                    if(first == null){
+                        first = prev;
+                    }
+                    second = currNode;
+                }
+                prev = currNode;
+                currNode = currNode.right;
+            } else {
+                TreeNode inorderPredecessor = getInorderPredecessor(currNode.left, currNode);
+                if(inorderPredecessor.right == null){
+                    inorderPredecessor.right = currNode;
+                    currNode = currNode.left;
+                } else {
+                    inorderPredecessor.right = null;
+                    if(prev != null && prev.val > currNode.val){
+                        if(first == null){
+                            first = prev;
+                        }
+                        second = currNode;
+                    }
+                    prev = currNode;
+                    currNode = currNode.right;
+                }
+            }
+        }
+
+        int temp = first.val;
+        first.val = second.val;
+        second.val = temp;
+
+        /************************* OPTIMAL APPROACH ************************ */
+
+        // inorderTraversalOptimalAppraoch(root);
+
+        // int temp = first.val;
+        // first.val = second.val;
+        // second.val = temp;
+
+        /************************* BRUTE FORCE APPROACH ******************** */
+
+        // List<Integer> ansList = new ArrayList<>();
+        // inorderTraversal(root, ansList);
+        // Collections.sort(ansList);
+        // inorderTraversalChangeValues(root, ansList);
+    }
+
     private void inorder(TreeNode root, List<Integer> sortedList){
         if(root == null){
             return;
